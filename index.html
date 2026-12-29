@@ -35,8 +35,8 @@
       <button type="button" id="reloadBtn">Charger</button>
     </div>
     <form id="addForm">
-      <input id="itemInput" type="text" placeholder="Ex: lait, tomates, savon..." required />
-      <input id="qtyInput" type="number" min="1" step="1" value="1" aria-label="Quantité" />
+      <input id="itemInput" type="text" enterkeyhint="send" placeholder="Ex: lait, tomates, savon..." required />
+      <input id="qtyInput" type="number" min="1" step="1" value="1" enterkeyhint="done" aria-label="Quantité" />
       <select id="rayonSelect">
         <option value="auto">✨ Auto</option>
         <option value="🥦 Fruits & Légumes">🥦 Fruits & Légumes</option>
@@ -289,23 +289,49 @@
         .subscribe();
     }
 
-    document.getElementById("addForm").onsubmit = async (e) => {
-      e.preventDefault();
-      const input = document.getElementById("itemInput");
-      const qtyInput = document.getElementById("qtyInput");
+    const addForm = document.getElementById("addForm");
+    const itemInput = document.getElementById("itemInput");
+    const qtyInput = document.getElementById("qtyInput");
+    let isSubmitting = false;
+
+    async function submitNewItem() {
+      if (isSubmitting) return;
       const sel = document.getElementById("rayonSelect");
-      const raw = input.value.trim();
+      const raw = itemInput.value.trim();
       if (!raw) return;
-      const qty = Math.max(1, parseInt(qtyInput.value, 10) || 1);
-      const storedName = `${qty}× ${raw}`;
-      const rayon = sel.value === "auto" ? detectRayon(raw) : sel.value;
-      const { error } = await supabase.from("items").insert({ household_code: foyer(), name: storedName, rayon, done: false });
-      if (error) { alert("Erreur ajout Supabase : " + error.message); return; }
-      input.value = "";
-      qtyInput.value = "1";
-      input.focus();
-      loadItems();
+      isSubmitting = true;
+      try {
+        const qty = Math.max(1, parseInt(qtyInput.value, 10) || 1);
+        const storedName = `${qty}× ${raw}`;
+        const rayon = sel.value === "auto" ? detectRayon(raw) : sel.value;
+        const { error } = await supabase.from("items").insert({ household_code: foyer(), name: storedName, rayon, done: false });
+        if (error) { alert("Erreur ajout Supabase : " + error.message); return; }
+        itemInput.value = "";
+        qtyInput.value = "1";
+        await loadItems();
+      } finally {
+        isSubmitting = false;
+      }
+    }
+
+    addForm.onsubmit = async (e) => {
+      e.preventDefault();
+      await submitNewItem();
     };
+
+    itemInput.addEventListener("keydown", async (e) => {
+      if (e.key === "Enter" || e.keyCode === 13) {
+        e.preventDefault();
+        await submitNewItem();
+      }
+    });
+
+    qtyInput.addEventListener("keydown", async (e) => {
+      if (e.key === "Enter" || e.keyCode === 13) {
+        e.preventDefault();
+        await submitNewItem();
+      }
+    });
 
     document.getElementById("reloadBtn").onclick = () => { loadItems(); subscribeRealtime(); };
     loadItems();
