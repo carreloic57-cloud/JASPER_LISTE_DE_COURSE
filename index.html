@@ -8,11 +8,13 @@
   <style>
     body { font-family: system-ui, sans-serif; margin: 0; background: #111; color: #f3f3f3; min-height: 100vh; display: flex; flex-direction: column; }
     header { padding: 14px; background: #1c1c1e; position: sticky; top: 0; border-bottom: 1px solid #333; z-index: 10; }
-    form, .foyer { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    form, .foyer { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
     input, select, button { padding: 10px; border-radius: 8px; border: 1px solid #444; background: #262629; color: #fff; font-size: 14px; }
     input[type="text"] { flex: 1; min-width: 140px; }
     input[type="number"] { width: 74px; text-align: center; }
     button { background: #2563eb; border: none; font-weight: 600; cursor: pointer; }
+    button.danger { background: #7f1d1d; }
+    button.secondary { background: #374151; }
     main { padding: 14px; max-width: 720px; width: 100%; box-sizing: border-box; margin: 0 auto; flex: 1; }
     .rayon { margin-bottom: 14px; background: #1b1b1d; border-radius: 10px; padding: 10px 12px; }
     .item { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #2a2a2e; flex-wrap: wrap; }
@@ -31,8 +33,10 @@
   <header>
     <strong>🛒 Courses Triées (Supabase)</strong>
     <div class="foyer">
-      <input id="foyerInput" type="text" value="foyer-loic" placeholder="Code foyer partagé" />
+      <select id="foyerSelect" aria-label="Listes existantes"></select>
+      <input id="foyerInput" type="text" placeholder="Nouveau code ou liste..." />
       <button type="button" id="reloadBtn">Charger</button>
+      <button type="button" id="deleteListBtn" class="danger">Supprimer liste</button>
     </div>
     <form id="addForm">
       <input id="itemInput" type="text" enterkeyhint="send" placeholder="Ex: lait, tomates, savon..." required />
@@ -172,7 +176,15 @@
     ];
 
     const CUSTOM_RULES_KEY = "jasper_custom_rules_v1";
+    const ACTIVE_FOYER_KEY = "jasper_active_foyer_v1";
     let channel = null;
+
+    const foyerInput = document.getElementById("foyerInput");
+    const foyerSelect = document.getElementById("foyerSelect");
+    const deleteListBtn = document.getElementById("deleteListBtn");
+
+    const initialFoyer = localStorage.getItem(ACTIVE_FOYER_KEY) || "foyer-loic";
+    foyerInput.value = initialFoyer;
 
     const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/œ/g, "oe");
     const getCustomRules = () => {
@@ -199,7 +211,25 @@
       return "📦 Autres";
     };
 
-    const foyer = () => (document.getElementById("foyerInput").value.trim() || "foyer-loic");
+    const foyer = () => (foyerInput.value.trim() || "foyer-loic");
+
+    async function loadFoyers() {
+      const { data, error } = await supabase.from("items").select("household_code");
+      if (error) return;
+      const current = foyer();
+      const set = new Set((data || []).map((r) => r.household_code).filter(Boolean));
+      set.add(current);
+      const sorted = Array.from(set).sort((a, b) => a.localeCompare(b, "fr"));
+
+      foyerSelect.innerHTML = "";
+      for (const code of sorted) {
+        const opt = document.createElement("option");
+        opt.value = code;
+        opt.textContent = code;
+        if (code === current) opt.selected = true;
+        foyerSelect.appendChild(opt);
+      }
+    }
 
     const parseItem = (rawName) => {
       const match = rawName.match(/^(\d+)\s*[x×]\s*(.+)$/i);
@@ -208,9 +238,12 @@
     };
 
     async function loadItems() {
-      const { data, error } = await supabase.from("items").select("*").eq("household_code", foyer()).order("created_at", { ascending: true });
+      const current = foyer();
+      localStorage.setItem(ACTIVE_FOYER_KEY, current);
+      const { data, error } = await supabase.from("items").select("*").eq("household_code", current).order("created_at", { ascending: true });
       if (error) { alert("Erreur lecture Supabase : " + error.message); return; }
       render(data || []);
+      await loadFoyers();
     }
 
     function render(items) {
@@ -333,6 +366,23 @@
         await submitNewItem();
       }
     });
+
+    foyerSelect.onchange = () => {
+      foyerInput.value = foyerSelect.value;
+      loadItems();
+      subscribeRealtime();
+    };
+
+    deleteListBtn.onclick = async () => {
+      const target = foyer();
+      if (!confirm(`Supprimer définitivement la liste "${target}" et tous ses articles ?`)) return;
+      const { error } = await supabase.from("items").delete().eq("household_code", target);
+      if (error) { alert("Erreur suppression liste : " + error.message); return; }
+      localStorage.removeItem(ACTIVE_FOYER_KEY);
+      foyerInput.value = "foyer-loic";
+      await loadItems();
+      subscribeRealtime();
+    };
 
     document.getElementById("reloadBtn").onclick = () => { loadItems(); subscribeRealtime(); };
     loadItems();
