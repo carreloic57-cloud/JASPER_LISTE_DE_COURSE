@@ -148,6 +148,15 @@ const RULES = [
       const { data, error } = await supabase.from("items").select("*").eq("household_code", foyer()).order("created_at", { ascending: true });
       if (error) { alert("Erreur lecture Supabase : " + error.message); return; }
       render(data || []);
+      
+      const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/œ/g, "oe");
+const detectRayon = (name) => {
+  const n = norm(name);
+  for (const [r, words] of RULES) {
+    if (words.some((w) => n.includes(norm(w)))) return r;
+  }
+  return "Autres";
+};
     }
 
     function render(items) {
