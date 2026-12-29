@@ -18,9 +18,9 @@
     .item { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #2a2a2e; flex-wrap: wrap; }
     .item.done span.label { text-decoration: line-through; opacity: 0.55; }
     .qty { font-weight: 700; color: #93c5fd; }
-    .actions { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+    .actions { margin-left: auto; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     .classify-btn { padding: 4px 8px; background: #374151; font-size: 12px; }
-    .classify-select { padding: 4px 6px; font-size: 12px; }
+    .classify-select { padding: 4px 6px; font-size: 12px; max-width: 155px; }
     .item button.del-btn { padding: 4px 8px; background: #7f1d1d; }
     footer { margin-top: 24px; padding: 16px 14px; background: #161618; border-top: 1px solid #2d2d32; text-align: center; font-size: 13px; display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
     footer a { color: #60a5fa; text-decoration: none; }
@@ -245,28 +245,29 @@
           const actions = document.createElement("div");
           actions.className = "actions";
 
-          if (rayon === "📦 Autres") {
-            const sel = document.createElement("select");
-            sel.className = "classify-select";
-            for (const r of RAYONS.filter((x) => x !== "📦 Autres")) {
-              const opt = document.createElement("option");
-              opt.value = r;
-              opt.textContent = r;
-              sel.appendChild(opt);
-            }
-            const classifyBtn = document.createElement("button");
-            classifyBtn.type = "button";
-            classifyBtn.className = "classify-btn";
-            classifyBtn.textContent = "Classer définitivement";
-            classifyBtn.onclick = async () => {
-              const targetRayon = sel.value;
-              saveCustomRule(label, targetRayon);
-              const { error } = await supabase.from("items").update({ rayon: targetRayon }).eq("id", it.id);
-              if (error) { alert("Erreur mise à jour Supabase : " + error.message); return; }
-              loadItems();
-            };
-            actions.append(sel, classifyBtn);
+          const sel = document.createElement("select");
+          sel.className = "classify-select";
+          sel.ariaLabel = "Changer la catégorie";
+          for (const r of RAYONS) {
+            const opt = document.createElement("option");
+            opt.value = r;
+            opt.textContent = r;
+            if (r === rayon) opt.selected = true;
+            sel.appendChild(opt);
           }
+
+          const moveBtn = document.createElement("button");
+          moveBtn.type = "button";
+          moveBtn.className = "classify-btn";
+          moveBtn.textContent = rayon === "📦 Autres" ? "Classer définitivement" : "Déplacer";
+          moveBtn.onclick = async () => {
+            const targetRayon = sel.value;
+            if (targetRayon === rayon) return;
+            saveCustomRule(label, targetRayon);
+            const { error } = await supabase.from("items").update({ rayon: targetRayon }).eq("id", it.id);
+            if (error) { alert("Erreur mise à jour Supabase : " + error.message); return; }
+            loadItems();
+          };
 
           const del = document.createElement("button");
           del.type = "button";
@@ -274,7 +275,7 @@
           del.textContent = "X";
           del.onclick = async () => { await supabase.from("items").delete().eq("id", it.id); loadItems(); };
 
-          actions.append(del);
+          actions.append(sel, moveBtn, del);
           row.append(cb, qtySpan, span, actions);
           sec.appendChild(row);
         }
