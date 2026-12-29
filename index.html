@@ -33,8 +33,14 @@
         <option value="Fruits & Légumes">Fruits & Légumes</option>
         <option value="Frais & Crèmerie">Frais & Crèmerie</option>
         <option value="Boucherie & Poisson">Boucherie & Poisson</option>
-        <option value="Épicerie">Épicerie</option>
+        <option value="Boulangerie & Pâtisserie">Boulangerie & Pâtisserie</option>
+        <option value="Céréales & Graines">Céréales & Graines</option>
+        <option value="Surgelés">Surgelés</option>
+        <option value="Boissons">Boissons</option>
+        <option value="Condiments & Sauces">Condiments & Sauces</option>
         <option value="Hygiène & Entretien">Hygiène & Entretien</option>
+        <option value="Bébé & Animaux">Bébé & Animaux</option>
+        <option value="Épicerie">Épicerie</option>
         <option value="Autres">Autres</option>
       </select>
       <button type="submit">Ajouter</button>
@@ -48,98 +54,100 @@
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const RULES = [
-const RULES = [
-  ["Fruits & Légumes", [
-    "tomate","tomates","pomme","pommes","banane","bananes","salade","salades","carotte","carottes",
-    "oignon","oignons","ognon","ognons","ail","citron","citrons","citron vert","lime","courgette","courgettes",
-    "avocat","avocats","poireau","poireaux","poivron","poivrons","aubergine","aubergines","concombre","concombres",
-    "radis","brocoli","brocolis","chou","choux","chou fleur","chou-fleur","epinard","épinard","epinards","épinards",
-    "champignon","champignons","pomme de terre","patate","patates","patate douce","haricot vert","haricots verts",
-    "petit pois","petits pois","mais","maïs","endive","endives","fenouil","celeri","céleri","navet","navets",
-    "betterave","betteraves","artichaut","artichauts","asperge","asperges","citrouille","potiron","courge",
-    "fraise","fraises","framboise","framboises","myrtille","myrtilles","cerise","cerises","raisin","raisins",
-    "orange","oranges","clementine","clémentine","mandarine","mandarines","pamplemousse","kiwi","kiwis",
-    "mangue","mangues","ananas","melon","pasteque","pastèque","peche","pêche","nectarine","abricot","abricots",
-    "prune","prunes","figue","figues","grenade","datte","dattes","noix de coco","coco","herbes","persil",
-    "coriandre","basilic","menthe","ciboulette","thym","romarin","laurier","gingembre"
-  ]],
-  ["Frais & Crèmerie", [
-    "lait","laits","yaourt","yaourts","yahourt","yahourts","yogourt","beurre","beurres","fromage","fromages",
-    "creme","crème","creme fraiche","crème fraîche","chantilly","mascarpone","ricotta","feta","mozzarella",
-    "chevre","chèvre","camembert","brie","comte","comté","gruyere","gruyère","emmental","parmesan","raclette",
-    "oeuf","oeufs","œuf","œufs","eouf","eufs","faisselle","fromage blanc","petit suisse","dessert lacte","dessert lacté",
-    "flan","creme dessert","crème dessert","pate feuilletee","pâte feuilletée","pate brisee","pâte brisée",
-    "pate a pizza","pâte à pizza","jus frais","compote","compotes","houmous","guacamole","tarama","tzatziki",
-    "salade traiteur","plat prepare","plat préparé","quiche","tarte salee","tarte salée","gaspacho","soupe fraiche","soupe fraîche"
-  ]],
-  ["Boucherie & Poisson", [
-    "poulet","poulets","boeuf","bœuf","buf","porc","steak","steaks","veau","agneau","canard","dinde","lapin",
-    "viande","viandes","hache","haché","viande hachee","viande hachée","cotes","côtes","rotis","rôti","roti",
-    "filet","escalope","escalopes","aiguillette","aiguillettes","cuisse","cuisses","ailes","saucisse","saucisses",
-    "merguez","chipolata","boudin","jambon","jambons","lardons","lardon","bacon","chorizo","saucisson","rosette",
-    "pate","pâté","terrine","rillettes","mousse de canard","saumon","saumons","thon","cabillaud","lieu","merlu",
-    "colin","dorade","bar","loup","maquereau","sardine","sardines","truite","sole","raie","crevette","crevettes",
-    "moule","moules","huitre","huître","huitres","huîtres","calamar","encornet","poulpe","surimi","tarama","fumee","fumé"
-  ]],
-  ["Boulangerie & Pâtisserie", [
-    "pain","pains","baguette","baguettes","pain de mie","pain complet","pain cereal","pain céréales","pain campagne",
-    "brioche","brioches","croissant","croissants","pain au chocolat","chocolatine","pain aux raisins","chausson",
-    "cookie","cookies","madeleine","madeleines","quatre quarts","cake","cakes","financiers","donut","donuts",
-    "beignet","beignets","tarte","tartes","gateau","gâteau","gateaux","gâteaux","muffin","muffins","brownie","crêpe","crepe"
-  ]],
-  ["Céréales & Graines", [
-    "cereale","céréale","cereales","céréales","muesli","granola","flocon","flocons","avoine","flocons d'avoine",
-    "corn flakes","special k","choco pops","graine","graines","chia","lin","courge","tournesol","sesame","sésame",
-    "pavot","chanvre","psyllium","melange de graines","mélange de graines","son d'avoine","germe de ble","germe de blé",
-    "quinoa","boulgour","orge","epeautre","épeautre","sarrasin","millet","seigle"
-  ]],
-  ["Surgelés", [
-    "surgele","surgelé","surgeles","surgelés","glace","glaces","sorbet","bacs glace","esquimau","esquimaux",
-    "pizza surgelee","pizza surgelée","frites","frites surgelees","legumes surgeles","légumes surgelés",
-    "haricots surgeles","poisson pané","poisson pane","cordon bleu","nuggets","lasagnes","glacons","glaçons"
-  ]],
-  ["Boissons", [
-    "eau","eaux","eau gazeuse","eau plate","petillante","pétillante","soda","sodas","cola","coca","fanta","sprite",
-    "jus","jus de fruit","jus de fruits","jus d'orange","jus de pomme","nectar","sirop","the glace","thé glacé",
-    "iced tea","cafe en grains","café en grains","dosettes","capsules","the","thé","infusion","tisane","chocolat en poudre",
-    "biere","bières","vin","vins","rouge","blanc","rose","rosé","champagne","cidre","aperitif","apéritif","rhum","gin","vodka"
-  ]],
-  ["Condiments & Sauces", [
-    "huile","huiles","huile olive","huile d'olive","huile tournesol","vinaigre","vinaigres","vinaigre balsamique",
-    "sel","poivre","moutarde","ketchup","mayonnaise","mayo","sauce","sauces","sauce tomate","coulis","pesto",
-    "soja","sauce soja","nuoc mam","harissa","tabasco","curry","paprika","cumin","cannelle","muscade","curcuma",
-    "herbes de provence","bouillon","cube","cubes","ail en poudre","cornichons","capres","câpres","olives","olive"
-  ]],
-  ["Hygiène & Entretien", [
-    "savon","savons","savon liquide","gel douche","shampoing","shampooing","apres shampoing","après-shampoing",
-    "masque cheveux","dentifrice","brosse a dents","brosse à dents","fil dentaire","bain de bouche","deodorant","déodorant",
-    "parfum","coton","cotons","coton tige","coton-tige","disques demaquillants","creme mains","crème mains","baume levres","baume lèvres",
-    "rasoir","lames","mousse a raser","serviette hygienique","serviette hygiénique","tampon","tampons","protege slip","protège-slip",
-    "pq","papier toilette","papier wc","essuie tout","sopalin","mouchoir","mouchoirs","lessive","adoucissant","assouplissant",
-    "liquide vaisselle","pastilles lave vaisselle","tablettes lave vaisselle","eponge","éponge","eponges","éponges","grattoir",
-    "javel","eau de javel","nettoyant","spray","produit vitres","anti calcaire","anticalcaire","desinfectant","désinfectant",
-    "sac poubelle","sacs poubelle","poubelle","film alimentaire","alu","aluminium","papier cuisson","sulfurise","sulfuré"
-  ]],
-  ["Bébé & Animaux", [
-    "couche","couches","lingettes","liniment","lait bebe","lait bébé","petit pot","compote bebe","croquettes",
-    "patee","pâtée","litiere","litière","chat","chats","chien","chiens","friandises","anti puces"
-  ]],
-  ["Épicerie", [
-    "riz","pates","pâtes","patte","pate","spaghetti","penne","fusilli","coquillettes","tagliatelles","nouilles",
-    "farine","farines","sucre","sucre roux","cassonade","levure","levure chimique","levure boulangere","levure boulangère",
-    "sucre vanille","sucre vanillé","conserve","conserves","boite","boîte","boites","boîtes","thon en boite","tomates pelees",
-    "pois chiches","lentilles","haricots rouges","haricots blancs","mais en boite","soupe","soupes","veloute","velouté",
-    "biscuit","biscuits","choclat","chocolat","tablette chocolat","gateau sec","biscottes","crackers","chips",
-    "cacahuetes","cacahuètes","noix","noisettes","amandes","amande","pistaches","fruits secs","raisins secs",
-    "confiture","confitures","miel","pate a tartiner","pâte à tartiner","nutella","sirop d'erable","sirop d'érable"
-  ]]
-];
+      ["Fruits & Légumes", [
+        "tomate","tomates","pomme","pommes","banane","bananes","salade","salades","carotte","carottes",
+        "oignon","oignons","ognon","ognons","ail","citron","citrons","citron vert","lime","courgette","courgettes",
+        "avocat","avocats","poireau","poireaux","poivron","poivrons","aubergine","aubergines","concombre","concombres",
+        "radis","brocoli","brocolis","chou","choux","chou fleur","chou-fleur","epinard","épinard","epinards","épinards",
+        "champignon","champignons","pomme de terre","patate","patates","patate douce","haricot vert","haricots verts",
+        "petit pois","petits pois","mais","maïs","endive","endives","fenouil","celeri","céleri","navet","navets",
+        "betterave","betteraves","artichaut","artichauts","asperge","asperges","citrouille","potiron","courge",
+        "fraise","fraises","framboise","framboises","myrtille","myrtilles","cerise","cerises","raisin","raisins",
+        "orange","oranges","clementine","clémentine","mandarine","mandarines","pamplemousse","kiwi","kiwis",
+        "mangue","mangues","ananas","melon","pasteque","pastèque","peche","pêche","nectarine","abricot","abricots",
+        "prune","prunes","figue","figues","grenade","datte","dattes","noix de coco","coco","herbes","persil",
+        "coriandre","basilic","menthe","ciboulette","thym","romarin","laurier","gingembre"
+      ]],
+      ["Frais & Crèmerie", [
+        "lait","laits","yaourt","yaourts","yahourt","yahourts","yogourt","beurre","beurres","fromage","fromages",
+        "creme","crème","creme fraiche","crème fraîche","chantilly","mascarpone","ricotta","feta","mozzarella",
+        "chevre","chèvre","camembert","brie","comte","comté","gruyere","gruyère","emmental","parmesan","raclette",
+        "oeuf","oeufs","œuf","œufs","eouf","eufs","faisselle","fromage blanc","petit suisse","dessert lacte","dessert lacté",
+        "flan","creme dessert","crème dessert","pate feuilletee","pâte feuilletée","pate brisee","pâte brisée",
+        "pate a pizza","pâte à pizza","jus frais","compote","compotes","houmous","guacamole","tarama","tzatziki",
+        "salade traiteur","plat prepare","plat préparé","quiche","tarte salee","tarte salée","gaspacho","soupe fraiche","soupe fraîche"
+      ]],
+      ["Boucherie & Poisson", [
+        "poulet","poulets","boeuf","bœuf","buf","porc","steak","steaks","veau","agneau","canard","dinde","lapin",
+        "viande","viandes","hache","haché","viande hachee","viande hachée","cotes","côtes","rotis","rôti","roti",
+        "filet","escalope","escalopes","aiguillette","aiguillettes","cuisse","cuisses","ailes","saucisse","saucisses",
+        "merguez","chipolata","boudin","jambon","jambons","lardons","lardon","bacon","chorizo","saucisson","rosette",
+        "pate","pâté","terrine","rillettes","mousse de canard","saumon","saumons","thon","cabillaud","lieu","merlu",
+        "colin","dorade","bar","loup","maquereau","sardine","sardines","truite","sole","raie","crevette","crevettes",
+        "moule","moules","huitre","huître","huitres","huîtres","calamar","encornet","poulpe","surimi","tarama","fumee","fumé"
+      ]],
+      ["Boulangerie & Pâtisserie", [
+        "pain","pains","baguette","baguettes","pain de mie","pain complet","pain cereal","pain céréales","pain campagne",
+        "brioche","brioches","croissant","croissants","pain au chocolat","chocolatine","pain aux raisins","chausson",
+        "cookie","cookies","madeleine","madeleines","quatre quarts","cake","cakes","financiers","donut","donuts",
+        "beignet","beignets","tarte","tartes","gateau","gâteau","gateaux","gâteaux","muffin","muffins","brownie","crêpe","crepe"
+      ]],
+      ["Céréales & Graines", [
+        "cereale","céréale","cereales","céréales","muesli","granola","flocon","flocons","avoine","flocons d'avoine",
+        "corn flakes","special k","choco pops","graine","graines","chia","lin","courge","tournesol","sesame","sésame",
+        "pavot","chanvre","psyllium","melange de graines","mélange de graines","son d'avoine","germe de ble","germe de blé",
+        "quinoa","boulgour","orge","epeautre","épeautre","sarrasin","millet","seigle"
+      ]],
+      ["Surgelés", [
+        "surgele","surgelé","surgeles","surgelés","glace","glaces","sorbet","bacs glace","esquimau","esquimaux",
+        "pizza surgelee","pizza surgelée","frites","frites surgelees","legumes surgeles","légumes surgelés",
+        "haricots surgeles","poisson pané","poisson pane","cordon bleu","nuggets","lasagnes","glacons","glaçons"
+      ]],
+      ["Boissons", [
+        "eau","eaux","eau gazeuse","eau plate","petillante","pétillante","soda","sodas","cola","coca","fanta","sprite",
+        "jus","jus de fruit","jus de fruits","jus d'orange","jus de pomme","nectar","sirop","the glace","thé glacé",
+        "iced tea","cafe en grains","café en grains","dosettes","capsules","the","thé","infusion","tisane","chocolat en poudre",
+        "biere","bières","vin","vins","rouge","blanc","rose","rosé","champagne","cidre","aperitif","apéritif","rhum","gin","vodka"
+      ]],
+      ["Condiments & Sauces", [
+        "huile","huiles","huile olive","huile d'olive","huile tournesol","vinaigre","vinaigres","vinaigre balsamique",
+        "sel","poivre","moutarde","ketchup","mayonnaise","mayo","sauce","sauces","sauce tomate","coulis","pesto",
+        "soja","sauce soja","nuoc mam","harissa","tabasco","curry","paprika","cumin","cannelle","muscade","curcuma",
+        "herbes de provence","bouillon","cube","cubes","ail en poudre","cornichons","capres","câpres","olives","olive"
+      ]],
+      ["Hygiène & Entretien", [
+        "savon","savons","savon liquide","gel douche","shampoing","shampooing","apres shampoing","après-shampoing",
+        "masque cheveux","dentifrice","brosse a dents","brosse à dents","fil dentaire","bain de bouche","deodorant","déodorant",
+        "parfum","coton","cotons","coton tige","coton-tige","disques demaquillants","creme mains","crème mains","baume levres","baume lèvres",
+        "rasoir","lames","mousse a raser","serviette hygienique","serviette hygiénique","tampon","tampons","protege slip","protège-slip",
+        "pq","papier toilette","papier wc","essuie tout","sopalin","mouchoir","mouchoirs","lessive","adoucissant","assouplissant",
+        "liquide vaisselle","pastilles lave vaisselle","tablettes lave vaisselle","eponge","éponge","eponges","éponges","grattoir",
+        "javel","eau de javel","nettoyant","spray","produit vitres","anti calcaire","anticalcaire","desinfectant","désinfectant",
+        "sac poubelle","sacs poubelle","poubelle","film alimentaire","alu","aluminium","papier cuisson","sulfurise","sulfuré"
+      ]],
+      ["Bébé & Animaux", [
+        "couche","couches","lingettes","liniment","lait bebe","lait bébé","petit pot","compote bebe","croquettes",
+        "patee","pâtée","litiere","litière","chat","chats","chien","chiens","friandises","anti puces"
+      ]],
+      ["Épicerie", [
+        "riz","pates","pâtes","patte","pate","spaghetti","penne","fusilli","coquillettes","tagliatelles","nouilles",
+        "farine","farines","sucre","sucre roux","cassonade","levure","levure chimique","levure boulangere","levure boulangère",
+        "sucre vanille","sucre vanillé","conserve","conserves","boite","boîte","boites","boîtes","thon en boite","tomates pelees",
+        "pois chiches","lentilles","haricots rouges","haricots blancs","mais en boite","soupe","soupes","veloute","velouté",
+        "biscuit","biscuits","choclat","chocolat","tablette chocolat","gateau sec","biscottes","crackers","chips",
+        "cacahuetes","cacahuètes","noix","noisettes","amandes","amande","pistaches","fruits secs","raisins secs",
+        "confiture","confitures","miel","pate a tartiner","pâte à tartiner","nutella","sirop d'erable","sirop d'érable"
+      ]]
     ];
+
     let channel = null;
 
+    const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/œ/g, "oe");
     const detectRayon = (name) => {
-      const n = name.toLowerCase();
-      for (const [r, words] of RULES) if (words.some(w => n.includes(w))) return r;
+      const n = norm(name);
+      for (const [r, words] of RULES) {
+        if (words.some((w) => n.includes(norm(w)))) return r;
+      }
       return "Autres";
     };
     const foyer = () => (document.getElementById("foyerInput").value.trim() || "foyer-loic");
@@ -148,15 +156,6 @@ const RULES = [
       const { data, error } = await supabase.from("items").select("*").eq("household_code", foyer()).order("created_at", { ascending: true });
       if (error) { alert("Erreur lecture Supabase : " + error.message); return; }
       render(data || []);
-      
-      const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/œ/g, "oe");
-const detectRayon = (name) => {
-  const n = norm(name);
-  for (const [r, words] of RULES) {
-    if (words.some((w) => n.includes(norm(w)))) return r;
-  }
-  return "Autres";
-};
     }
 
     function render(items) {
