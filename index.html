@@ -6,55 +6,86 @@
   <title>Courses Triées</title>
   <link rel="manifest" href="manifest.json" />
   <style>
-    body { font-family: system-ui, sans-serif; margin: 0; background: #111; color: #f3f3f3; }
-    header { padding: 14px; background: #1c1c1e; position: sticky; top: 0; border-bottom: 1px solid #333; }
+    body { font-family: system-ui, sans-serif; margin: 0; background: #111; color: #f3f3f3; min-height: 100vh; display: flex; flex-direction: column; }
+    header { padding: 14px; background: #1c1c1e; position: sticky; top: 0; border-bottom: 1px solid #333; z-index: 10; }
     form, .foyer { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
     input, select, button { padding: 10px; border-radius: 8px; border: 1px solid #444; background: #262629; color: #fff; font-size: 14px; }
     input[type="text"] { flex: 1; min-width: 140px; }
+    input[type="number"] { width: 74px; text-align: center; }
     button { background: #2563eb; border: none; font-weight: 600; cursor: pointer; }
-    main { padding: 14px; max-width: 720px; margin: auto; }
+    main { padding: 14px; max-width: 720px; width: 100%; box-sizing: border-box; margin: 0 auto; flex: 1; }
     .rayon { margin-bottom: 14px; background: #1b1b1d; border-radius: 10px; padding: 10px 12px; }
-    .item { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #2a2a2e; }
-    .item.done span { text-decoration: line-through; opacity: 0.55; }
-    .item button { margin-left: auto; padding: 4px 8px; background: #7f1d1d; }
+    .item { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #2a2a2e; flex-wrap: wrap; }
+    .item.done span.label { text-decoration: line-through; opacity: 0.55; }
+    .qty { font-weight: 700; color: #93c5fd; }
+    .actions { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+    .classify-btn { padding: 4px 8px; background: #374151; font-size: 12px; }
+    .classify-select { padding: 4px 6px; font-size: 12px; }
+    .item button.del-btn { padding: 4px 8px; background: #7f1d1d; }
+    footer { margin-top: 24px; padding: 16px 14px; background: #161618; border-top: 1px solid #2d2d32; text-align: center; font-size: 13px; display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+    footer a { color: #60a5fa; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
   <header>
-    <strong>Courses Triées (Supabase)</strong>
+    <strong>🛒 Courses Triées (Supabase)</strong>
     <div class="foyer">
       <input id="foyerInput" type="text" value="foyer-loic" placeholder="Code foyer partagé" />
       <button type="button" id="reloadBtn">Charger</button>
     </div>
     <form id="addForm">
       <input id="itemInput" type="text" placeholder="Ex: lait, tomates, savon..." required />
+      <input id="qtyInput" type="number" min="1" step="1" value="1" aria-label="Quantité" />
       <select id="rayonSelect">
-        <option value="auto">Auto</option>
-        <option value="Fruits & Légumes">Fruits & Légumes</option>
-        <option value="Frais & Crèmerie">Frais & Crèmerie</option>
-        <option value="Boucherie & Poisson">Boucherie & Poisson</option>
-        <option value="Boulangerie & Pâtisserie">Boulangerie & Pâtisserie</option>
-        <option value="Céréales & Graines">Céréales & Graines</option>
-        <option value="Surgelés">Surgelés</option>
-        <option value="Boissons">Boissons</option>
-        <option value="Condiments & Sauces">Condiments & Sauces</option>
-        <option value="Hygiène & Entretien">Hygiène & Entretien</option>
-        <option value="Bébé & Animaux">Bébé & Animaux</option>
-        <option value="Épicerie">Épicerie</option>
-        <option value="Autres">Autres</option>
+        <option value="auto">✨ Auto</option>
+        <option value="🥦 Fruits & Légumes">🥦 Fruits & Légumes</option>
+        <option value="🧀 Frais & Crèmerie">🧀 Frais & Crèmerie</option>
+        <option value="🥩 Boucherie & Poisson">🥩 Boucherie & Poisson</option>
+        <option value="🥐 Boulangerie & Pâtisserie">🥐 Boulangerie & Pâtisserie</option>
+        <option value="🌾 Céréales & Graines">🌾 Céréales & Graines</option>
+        <option value="🧊 Surgelés">🧊 Surgelés</option>
+        <option value="🥤 Boissons">🥤 Boissons</option>
+        <option value="🫙 Condiments & Sauces">🫙 Condiments & Sauces</option>
+        <option value="🧼 Hygiène & Entretien">🧼 Hygiène & Entretien</option>
+        <option value="🐾 Bébé & Animaux">🐾 Bébé & Animaux</option>
+        <option value="🥫 Épicerie">🥫 Épicerie</option>
+        <option value="📦 Autres">📦 Autres</option>
       </select>
       <button type="submit">Ajouter</button>
     </form>
   </header>
+
   <main id="listContainer"></main>
+
+  <footer>
+    <a href="https://github.com/carreloic57-cloud/JASPER_LISTE_DE_COURSE" target="_blank" rel="noopener noreferrer">🐙 GitHub du dépôt</a>
+    <a href="https://supabase.com/dashboard/project/yswwcnhdfbzlitajabsm" target="_blank" rel="noopener noreferrer">⚡ Supabase du projet</a>
+  </footer>
+
   <script type="module">
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     const SUPABASE_URL = "https://yswwcnhdfbzlitajabsm.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inlzd3djbmhkZmJ6bGl0YWphYnNtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NTg4NDAsImV4cCI6MjExNDEzNDg0MH0.gyZP8WYuGnyxUyjMiHaOZ6XgQ92buQc_mxFQETnjQvo";
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+    const RAYONS = [
+      "🥦 Fruits & Légumes",
+      "🧀 Frais & Crèmerie",
+      "🥩 Boucherie & Poisson",
+      "🥐 Boulangerie & Pâtisserie",
+      "🌾 Céréales & Graines",
+      "🧊 Surgelés",
+      "🥤 Boissons",
+      "🫙 Condiments & Sauces",
+      "🧼 Hygiène & Entretien",
+      "🐾 Bébé & Animaux",
+      "🥫 Épicerie",
+      "📦 Autres"
+    ];
+
     const RULES = [
-      ["Fruits & Légumes", [
+      ["🥦 Fruits & Légumes", [
         "tomate","tomates","pomme","pommes","banane","bananes","salade","salades","carotte","carottes",
         "oignon","oignons","ognon","ognons","ail","citron","citrons","citron vert","lime","courgette","courgettes",
         "avocat","avocats","poireau","poireaux","poivron","poivrons","aubergine","aubergines","concombre","concombres",
@@ -68,7 +99,7 @@
         "prune","prunes","figue","figues","grenade","datte","dattes","noix de coco","coco","herbes","persil",
         "coriandre","basilic","menthe","ciboulette","thym","romarin","laurier","gingembre"
       ]],
-      ["Frais & Crèmerie", [
+      ["🧀 Frais & Crèmerie", [
         "lait","laits","yaourt","yaourts","yahourt","yahourts","yogourt","beurre","beurres","fromage","fromages",
         "creme","crème","creme fraiche","crème fraîche","chantilly","mascarpone","ricotta","feta","mozzarella",
         "chevre","chèvre","camembert","brie","comte","comté","gruyere","gruyère","emmental","parmesan","raclette",
@@ -77,7 +108,7 @@
         "pate a pizza","pâte à pizza","jus frais","compote","compotes","houmous","guacamole","tarama","tzatziki",
         "salade traiteur","plat prepare","plat préparé","quiche","tarte salee","tarte salée","gaspacho","soupe fraiche","soupe fraîche"
       ]],
-      ["Boucherie & Poisson", [
+      ["🥩 Boucherie & Poisson", [
         "poulet","poulets","boeuf","bœuf","buf","porc","steak","steaks","veau","agneau","canard","dinde","lapin",
         "viande","viandes","hache","haché","viande hachee","viande hachée","cotes","côtes","rotis","rôti","roti",
         "filet","escalope","escalopes","aiguillette","aiguillettes","cuisse","cuisses","ailes","saucisse","saucisses",
@@ -86,36 +117,36 @@
         "colin","dorade","bar","loup","maquereau","sardine","sardines","truite","sole","raie","crevette","crevettes",
         "moule","moules","huitre","huître","huitres","huîtres","calamar","encornet","poulpe","surimi","tarama","fumee","fumé"
       ]],
-      ["Boulangerie & Pâtisserie", [
+      ["🥐 Boulangerie & Pâtisserie", [
         "pain","pains","baguette","baguettes","pain de mie","pain complet","pain cereal","pain céréales","pain campagne",
         "brioche","brioches","croissant","croissants","pain au chocolat","chocolatine","pain aux raisins","chausson",
         "cookie","cookies","madeleine","madeleines","quatre quarts","cake","cakes","financiers","donut","donuts",
         "beignet","beignets","tarte","tartes","gateau","gâteau","gateaux","gâteaux","muffin","muffins","brownie","crêpe","crepe"
       ]],
-      ["Céréales & Graines", [
+      ["🌾 Céréales & Graines", [
         "cereale","céréale","cereales","céréales","muesli","granola","flocon","flocons","avoine","flocons d'avoine",
         "corn flakes","special k","choco pops","graine","graines","chia","lin","courge","tournesol","sesame","sésame",
         "pavot","chanvre","psyllium","melange de graines","mélange de graines","son d'avoine","germe de ble","germe de blé",
         "quinoa","boulgour","orge","epeautre","épeautre","sarrasin","millet","seigle"
       ]],
-      ["Surgelés", [
+      ["🧊 Surgelés", [
         "surgele","surgelé","surgeles","surgelés","glace","glaces","sorbet","bacs glace","esquimau","esquimaux",
         "pizza surgelee","pizza surgelée","frites","frites surgelees","legumes surgeles","légumes surgelés",
         "haricots surgeles","poisson pané","poisson pane","cordon bleu","nuggets","lasagnes","glacons","glaçons"
       ]],
-      ["Boissons", [
+      ["🥤 Boissons", [
         "eau","eaux","eau gazeuse","eau plate","petillante","pétillante","soda","sodas","cola","coca","fanta","sprite",
         "jus","jus de fruit","jus de fruits","jus d'orange","jus de pomme","nectar","sirop","the glace","thé glacé",
         "iced tea","cafe en grains","café en grains","dosettes","capsules","the","thé","infusion","tisane","chocolat en poudre",
         "biere","bières","vin","vins","rouge","blanc","rose","rosé","champagne","cidre","aperitif","apéritif","rhum","gin","vodka"
       ]],
-      ["Condiments & Sauces", [
+      ["🫙 Condiments & Sauces", [
         "huile","huiles","huile olive","huile d'olive","huile tournesol","vinaigre","vinaigres","vinaigre balsamique",
         "sel","poivre","moutarde","ketchup","mayonnaise","mayo","sauce","sauces","sauce tomate","coulis","pesto",
         "soja","sauce soja","nuoc mam","harissa","tabasco","curry","paprika","cumin","cannelle","muscade","curcuma",
         "herbes de provence","bouillon","cube","cubes","ail en poudre","cornichons","capres","câpres","olives","olive"
       ]],
-      ["Hygiène & Entretien", [
+      ["🧼 Hygiène & Entretien", [
         "savon","savons","savon liquide","gel douche","shampoing","shampooing","apres shampoing","après-shampoing",
         "masque cheveux","dentifrice","brosse a dents","brosse à dents","fil dentaire","bain de bouche","deodorant","déodorant",
         "parfum","coton","cotons","coton tige","coton-tige","disques demaquillants","creme mains","crème mains","baume levres","baume lèvres",
@@ -125,11 +156,11 @@
         "javel","eau de javel","nettoyant","spray","produit vitres","anti calcaire","anticalcaire","desinfectant","désinfectant",
         "sac poubelle","sacs poubelle","poubelle","film alimentaire","alu","aluminium","papier cuisson","sulfurise","sulfuré"
       ]],
-      ["Bébé & Animaux", [
+      ["🐾 Bébé & Animaux", [
         "couche","couches","lingettes","liniment","lait bebe","lait bébé","petit pot","compote bebe","croquettes",
         "patee","pâtée","litiere","litière","chat","chats","chien","chiens","friandises","anti puces"
       ]],
-      ["Épicerie", [
+      ["🥫 Épicerie", [
         "riz","pates","pâtes","patte","pate","spaghetti","penne","fusilli","coquillettes","tagliatelles","nouilles",
         "farine","farines","sucre","sucre roux","cassonade","levure","levure chimique","levure boulangere","levure boulangère",
         "sucre vanille","sucre vanillé","conserve","conserves","boite","boîte","boites","boîtes","thon en boite","tomates pelees",
@@ -140,17 +171,41 @@
       ]]
     ];
 
+    const CUSTOM_RULES_KEY = "jasper_custom_rules_v1";
     let channel = null;
 
     const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/œ/g, "oe");
+    const getCustomRules = () => {
+      try { return JSON.parse(localStorage.getItem(CUSTOM_RULES_KEY) || "{}"); }
+      catch { return {}; }
+    };
+    const saveCustomRule = (word, rayon) => {
+      const clean = norm(word).trim();
+      if (!clean || rayon === "📦 Autres") return;
+      const rules = getCustomRules();
+      rules[clean] = rayon;
+      localStorage.setItem(CUSTOM_RULES_KEY, JSON.stringify(rules));
+    };
+
     const detectRayon = (name) => {
       const n = norm(name);
+      const custom = getCustomRules();
+      for (const [word, rayon] of Object.entries(custom)) {
+        if (n.includes(word)) return rayon;
+      }
       for (const [r, words] of RULES) {
         if (words.some((w) => n.includes(norm(w)))) return r;
       }
-      return "Autres";
+      return "📦 Autres";
     };
+
     const foyer = () => (document.getElementById("foyerInput").value.trim() || "foyer-loic");
+
+    const parseItem = (rawName) => {
+      const match = rawName.match(/^(\d+)\s*[x×]\s*(.+)$/i);
+      if (match) return { qty: Math.max(1, parseInt(match[1], 10)), label: match[2].trim() };
+      return { qty: 1, label: rawName };
+    };
 
     async function loadItems() {
       const { data, error } = await supabase.from("items").select("*").eq("household_code", foyer()).order("created_at", { ascending: true });
@@ -162,23 +217,65 @@
       const box = document.getElementById("listContainer");
       box.innerHTML = "";
       const groups = {};
-      for (const it of items) (groups[it.rayon] ||= []).push(it);
+      for (const it of items) {
+        const key = RAYONS.includes(it.rayon) ? it.rayon : "📦 Autres";
+        (groups[key] ||= []).push(it);
+      }
       for (const [rayon, arr] of Object.entries(groups)) {
         const sec = document.createElement("section");
         sec.className = "rayon";
         sec.innerHTML = `<h3>${rayon} (${arr.length})</h3>`;
         for (const it of arr) {
+          const { qty, label } = parseItem(it.name);
           const row = document.createElement("div");
           row.className = "item" + (it.done ? " done" : "");
+
           const cb = document.createElement("input");
           cb.type = "checkbox"; cb.checked = it.done;
           cb.onchange = async () => { await supabase.from("items").update({ done: cb.checked }).eq("id", it.id); loadItems(); };
+
+          const qtySpan = document.createElement("span");
+          qtySpan.className = "qty";
+          qtySpan.textContent = `${qty}×`;
+
           const span = document.createElement("span");
-          span.textContent = it.name;
+          span.className = "label";
+          span.textContent = label;
+
+          const actions = document.createElement("div");
+          actions.className = "actions";
+
+          if (rayon === "📦 Autres") {
+            const sel = document.createElement("select");
+            sel.className = "classify-select";
+            for (const r of RAYONS.filter((x) => x !== "📦 Autres")) {
+              const opt = document.createElement("option");
+              opt.value = r;
+              opt.textContent = r;
+              sel.appendChild(opt);
+            }
+            const classifyBtn = document.createElement("button");
+            classifyBtn.type = "button";
+            classifyBtn.className = "classify-btn";
+            classifyBtn.textContent = "Classer définitivement";
+            classifyBtn.onclick = async () => {
+              const targetRayon = sel.value;
+              saveCustomRule(label, targetRayon);
+              const { error } = await supabase.from("items").update({ rayon: targetRayon }).eq("id", it.id);
+              if (error) { alert("Erreur mise à jour Supabase : " + error.message); return; }
+              loadItems();
+            };
+            actions.append(sel, classifyBtn);
+          }
+
           const del = document.createElement("button");
+          del.type = "button";
+          del.className = "del-btn";
           del.textContent = "X";
           del.onclick = async () => { await supabase.from("items").delete().eq("id", it.id); loadItems(); };
-          row.append(cb, span, del);
+
+          actions.append(del);
+          row.append(cb, qtySpan, span, actions);
           sec.appendChild(row);
         }
         box.appendChild(sec);
@@ -195,15 +292,21 @@
     document.getElementById("addForm").onsubmit = async (e) => {
       e.preventDefault();
       const input = document.getElementById("itemInput");
+      const qtyInput = document.getElementById("qtyInput");
       const sel = document.getElementById("rayonSelect");
-      const name = input.value.trim();
-      if (!name) return;
-      const rayon = sel.value === "auto" ? detectRayon(name) : sel.value;
-      const { error } = await supabase.from("items").insert({ household_code: foyer(), name, rayon, done: false });
+      const raw = input.value.trim();
+      if (!raw) return;
+      const qty = Math.max(1, parseInt(qtyInput.value, 10) || 1);
+      const storedName = `${qty}× ${raw}`;
+      const rayon = sel.value === "auto" ? detectRayon(raw) : sel.value;
+      const { error } = await supabase.from("items").insert({ household_code: foyer(), name: storedName, rayon, done: false });
       if (error) { alert("Erreur ajout Supabase : " + error.message); return; }
       input.value = "";
+      qtyInput.value = "1";
+      input.focus();
       loadItems();
     };
+
     document.getElementById("reloadBtn").onclick = () => { loadItems(); subscribeRealtime(); };
     loadItems();
     subscribeRealtime();
