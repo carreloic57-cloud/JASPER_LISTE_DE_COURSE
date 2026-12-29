@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Courses Triées</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #111; color: #f3f3f3; }
+    header { padding: 14px; background: #1c1c1e; position: sticky; top: 0; border-bottom: 1px solid #333; }
+    form, .foyer { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    input, select, button { padding: 10px; border-radius: 8px; border: 1px solid #444; background: #262629; color: #fff; font-size: 14px; }
+    input[type="text"] { flex: 1; min-width: 140px; }
+    button { background: #2563eb; border: none; font-weight: 600; cursor: pointer; }
+    main { padding: 14px; max-width: 720px; margin: auto; }
+    .rayon { margin-bottom: 14px; background: #1b1b1d; border-radius: 10px; padding: 10px 12px; }
+    .item { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #2a2a2e; }
+    .item.done span { text-decoration: line-through; opacity: 0.55; }
+    .item button { margin-left: auto; padding: 4px 8px; background: #7f1d1d; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>Courses Triées (Supabase)</strong>
+    <div class="foyer">
+      <input id="foyerInput" type="text" value="foyer-loic" placeholder="Code foyer partagé" />
+      <button type="button" id="reloadBtn">Charger</button>
+    </div>
+    <form id="addForm">
+      <input id="itemInput" type="text" placeholder="Ex: lait, tomates, savon..." required />
+      <select id="rayonSelect">
+        <option value="auto">Auto</option>
+        <option value="Fruits & Légumes">Fruits & Légumes</option>
+        <option value="Frais & Crèmerie">Frais & Crèmerie</option>
+        <option value="Boucherie & Poisson">Boucherie & Poisson</option>
+        <option value="Épicerie">Épicerie</option>
+        <option value="Hygiène & Entretien">Hygiène & Entretien</option>
+        <option value="Autres">Autres</option>
+      </select>
+      <button type="submit">Ajouter</button>
+    </form>
+  </header>
+  <main id="listContainer"></main>
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+    const SUPABASE_URL = "COLLE_TON_PROJECT_URL_ICI";
+    const SUPABASE_ANON_KEY = "COLLE_TA_CLE_ANON_ICI";
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const RULES = [
+      ["Fruits & Légumes", ["tomate","pomme","banane","salade","carotte","oignon","ail","citron","courgette","avocat"]],
+      ["Frais & Crèmerie", ["lait","yaourt","beurre","fromage","crème","oeuf","œuf"]],
+      ["Boucherie & Poisson", ["poulet","boeuf","bœuf","porc","steak","saumon","thon","cabillaud","jambon","lardons"]],
+      ["Hygiène & Entretien", ["savon","shampoing","dentifrice","lessive","liquide vaisselle","éponge","pq","papier toilette"]],
+      ["Épicerie", ["riz","pâtes","pates","farine","sucre","huile","sel","poivre","conserve","café","pain"]]
+    ];
+    let channel = null;
+
+    const detectRayon = (name) => {
+      const n = name.toLowerCase();
+      for (const [r, words] of RULES) if (words.some(w => n.includes(w))) return r;
+      return "Autres";
+    };
+    const foyer = () => (document.getElementById("foyerInput").value.trim() || "foyer-loic");
+
+    async function loadItems() {
+      const { data, error } = await supabase.from("items").select("*").eq("household_code", foyer()).order("created_at", { ascending: true });
+      if (error) { alert("Erreur lecture Supabase : " + error.message); return; }
+      render(data || []);
+    }
+
+    function render(items) {
+      const box = document.getElementById("listContainer");
+      box.innerHTML = "";
+      const groups = {};
+      for (const it of items) (groups[it.rayon] ||= []).push(it);
+      for (const [rayon, arr] of Object.entries(groups)) {
+        const sec = document.createElement("section");
+        sec.className = "rayon";
+        sec.innerHTML = `<h3>${rayon} (${arr.length})</h3>`;
+        for (const it of arr) {
+          const row = document.createElement("div");
+          row.className = "item" + (it.done ? " done" : "");
+          const cb = document.createElement("input");
+          cb.type = "checkbox"; cb.checked = it.done;
+          cb.onchange = async () => { await supabase.from("items").update({ done: cb.checked }).eq("id", it.id); loadItems(); };
+          const span = document.createElement("span");
+          span.textContent = it.name;
+          const del = document.createElement("button");
+          del.textContent = "X";
+          del.onclick = async () => { await supabase.from("items").delete().eq("id", it.id); loadItems(); };
+          row.append(cb, span, del);
+          sec.appendChild(row);
+        }
+        box.appendChild(sec);
+      }
+    }
+
+    function subscribeRealtime() {
+      if (channel) supabase.removeChannel(channel);
+      channel = supabase.channel("items-" + foyer())
+        .on("postgres_changes", { event: "*", schema: "public", table: "items", filter: `household_code=eq.${foyer()}` }, loadItems)
+        .subscribe();
+    }
+
+    document.getElementById("addForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("itemInput");
+      const sel = document.getElementById("rayonSelect");
+      const name = input.value.trim();
+      if (!name) return;
+      const rayon = sel.value === "auto" ? detectRayon(name) : sel.value;
+      const { error } = await supabase.from("items").insert({ household_code: foyer(), name, rayon, done: false });
+      if (error) { alert("Erreur ajout Supabase : " + error.message); return; }
+      input.value = "";
+      loadItems();
+    };
+    document.getElementById("reloadBtn").onclick = () => { loadItems(); subscribeRealtime(); };
+    loadItems();
+    subscribeRealtime();
+  </script>
+</body>
+</html>
